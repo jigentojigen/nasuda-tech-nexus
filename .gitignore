@@ -5,3 +5,6 @@ dist/
 !.env.example
 *.log
 .DS_Store
+# Local database backups
+data/backups/
+data/*.tmp
