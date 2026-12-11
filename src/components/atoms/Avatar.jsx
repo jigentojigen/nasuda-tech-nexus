@@ -1,0 +1,2 @@
+import {useState} from 'react';
+export default function Avatar({employee}){const [failed,setFailed]=useState(false);return employee.image&&!failed?<img className="avatar" src={`${import.meta.env.BASE_URL}images/${employee.image}`} alt={`${employee.displayName}の社員画像`} width="80" height="80" onError={()=>setFailed(true)}/>:<span className="avatar avatar-face" role="img" aria-label={employee.displayName}>{employee.face}</span>;}

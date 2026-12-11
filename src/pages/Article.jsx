@@ -1,0 +1,13 @@
+import {useParams,Link,useNavigate} from 'react-router-dom';
+import {useRef,useState,useEffect} from 'react';
+import {useArticle} from '../hooks/useArticle.js';
+import {useAuth} from '../contexts/AuthContext.jsx';
+import {useApp} from '../contexts/AppContext.jsx';
+import {displayDate} from '../lib/model.js';
+import {api} from '../lib/api.js';
+import Author from '../components/molecules/Author.jsx';
+import Markdown from '../components/molecules/Markdown.jsx';
+import Rating from '../components/molecules/Rating.jsx';
+export default function Article(){const {id}=useParams();return <ArticleContent key={id} id={id}/>;}
+function ArticleContent({id}){const {user}=useAuth();const {resetView,setNotice}=useApp();const navigate=useNavigate();const {article,loading,error,status,load,setArticle}=useArticle(id);const [busy,setBusy]=useState(false);const [actionError,setActionError]=useState('');const lock=useRef(false);useEffect(()=>{window.scrollTo(0,0);},[id]);const own=!!user&&article?.author===user.name;async function remove(){if(!own||lock.current||!window.confirm('この記事を削除しますか？'))return;lock.current=true;setBusy(true);setActionError('');try{const fresh=await api.get(id);if(fresh.author!==user.name)throw new Error('削除権限がありません。');await api.remove(id);try{localStorage.removeItem(`nexus:v1:${user.name}:edit:${id}`);}catch{/* article deleted; storage may be disabled */}resetView();setNotice('記事を削除しました。');navigate('/');}catch(e){setActionError(e.message);}finally{lock.current=false;setBusy(false);}}
+return <><Link className="back" to="/">← 記事一覧へ戻る</Link>{loading?<p className="status" role="status">記事を読み込み中です。</p>:error?<div className="status error" role="alert">{error}{status!==404&&<button className="button secondary" onClick={load}>再試行</button>}</div>:<article className="detail"><div className="eyebrow">KNOWLEDGE ARTICLE</div><h1>{article.title}</h1><Author author={article.author}/><div className="meta"><span>作成日 {displayDate(article.createdAt)}</span>{article.updatedAt&&<span>更新日 {displayDate(article.updatedAt)}</span>}{article.category&&<span className="tag">{article.category}</span>}</div><div className="detail-tools"><Rating article={article} onChange={setArticle}/>{own&&<div className="actions"><Link className="button secondary" to={`/edit/${encodeURIComponent(id)}`}>編集</Link><button className="button danger" disabled={busy} onClick={remove}>{busy?'削除中…':'削除'}</button></div>}</div>{actionError&&<p className="error" role="alert">{actionError}</p>}<hr/><Markdown content={article.content}/><hr/><Link className="button secondary" to="/">← 記事一覧へ戻る</Link></article>}</>;}

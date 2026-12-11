@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {filterArticles,sortArticles,likes,validate,displayDate,isArticle,signature} from '../src/lib/model.js';
+import employees,{categories} from '../src/data/employees.js';
+import {insertion,tools} from '../src/lib/markdownTools.js';
+import {draftKey,readDraft,writeDraft,clearDraft} from '../src/lib/drafts.js';
+const {articles}=JSON.parse(fs.readFileSync(new URL('../db.json',import.meta.url),'utf8'));
+let n=0;function check(name,fn){fn();n++;console.log('PASS',name);}
+check('初期12件・6人各2件・9項目・ID一意',()=>{assert.equal(articles.length,12);assert.equal(employees.length,6);assert.equal(new Set(articles.map(a=>a.id)).size,12);assert.ok(articles.every(a=>isArticle(a)&&Object.keys(a).length===9&&categories.includes(a.category)));for(const e of employees)assert.equal(articles.filter(a=>a.author===e.author).length,2);});
+const a=articles.find(a=>a.id==='1');
+check('実演記事の投稿者、日付、本文条件',()=>{assert.equal(a.author,'Tech Taro');assert.equal(displayDate(a.createdAt),'2026/05/14');assert.match(a.content,/^## /m);assert.match(a.content,/^- /m);assert.match(a.content,/useEffect/);assert.ok(!a.title.includes('useEffect'));assert.match(a.content,/react/);});
+check('実演記事2',()=>{const b=articles.find(x=>x.id==='2');assert.equal(b.author,'Front Engineer');assert.equal(displayDate(b.createdAt),'2026/05/15');});
+check('検索：空・本文のみ・大文字小文字・0件',()=>{assert.equal(filterArticles(articles,'').length,12);assert.deepEqual(filterArticles(articles,'useEffect').map(a=>a.id),['1']);assert.deepEqual(filterArticles(articles,'REACT'),filterArticles(articles,'react'));assert.equal(filterArticles(articles,'xyz').length,0);});
+check('検索：部署、全角英数、複数語AND',()=>{assert.equal(filterArticles(articles,'ＡＩ開発室').length,2);assert.deepEqual(filterArticles(articles,'ＲＥＡＣＴ　useEffect').map(a=>a.id),['1']);assert.equal(filterArticles(articles,'react xyz').length,0);});
+check('並べ替え4種類',()=>{assert.equal(sortArticles(articles,'new')[0].id,'2');assert.equal(sortArticles(articles,'old')[0].id,'12');assert.equal(sortArticles(articles,'likes')[0].id,'3');assert.equal(sortArticles(articles,'updated')[0].id,'2');assert.equal(sortArticles([...articles.map(x=>x.id==='12'?{...x,updatedAt:'2026-12-11T00:00:00Z'}:x)],'updated')[0].id,'12');});
+check('評価数・重複・欠落値',()=>{assert.equal(likes({...a,likedBy:['Tech Taro','Tech Taro']}),13);assert.equal(likes({}),0);assert.equal(likes({initialLikeCount:-1,likedBy:[null]}),0);});
+check('入力検証',()=>{assert.ok(validate(' ','x').title);assert.ok(validate('x',' ').content);assert.ok(validate('x'.repeat(101),'x').title);assert.ok(validate('x','x'.repeat(20001)).content);assert.deepEqual(validate('x','x'),{title:'',content:''});});
+check('日付・編集署名',()=>{assert.equal(displayDate('invalid'),'不明');assert.equal(signature(a),signature({...a,likedBy:['x']}));assert.notEqual(signature(a),signature({...a,title:'new'}));});
+check('Markdown補助10種類',()=>{assert.equal(tools.length,10);assert.equal(insertion('bold','abc'),'**abc**');assert.equal(insertion('numbers','a\nb'),'1. a\n2. b');assert.match(insertion('table',''),/\| --- \| --- \|/);for(const [k] of tools)assert.ok(insertion(k,'x'));});
+check('下書き保存・分離・破棄',()=>{const data=new Map();globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};const k=draftKey('Tech Taro'),edit=draftKey('Tech Taro','1');assert.notEqual(k,edit);assert.equal(writeDraft(k,{title:'a',content:'b',savedAt:'2026-12-11'}),'');assert.equal(readDraft(k).draft.title,'a');assert.equal(readDraft(edit).draft,null);assert.equal(clearDraft(k),'');assert.equal(readDraft(k).draft,null);globalThis.localStorage={getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}};assert.ok(readDraft(k).error);assert.ok(writeDraft(k,{}));assert.ok(clearDraft(k));});
+check('指定ファイル・公開設定・画像',()=>{for(const p of ['src/contexts/AuthContext.jsx','src/hooks/useSearch.js','src/components/templates/Layout.jsx','docs/requirements.md','README.md','vercel.json','.env.example'])assert.ok(fs.existsSync(new URL('../'+p,import.meta.url)));for(const e of employees.filter(e=>e.image))assert.ok(fs.existsSync(new URL('../public/images/'+e.image,import.meta.url)));assert.ok(fs.readFileSync(new URL('../.gitignore',import.meta.url),'utf8').split('\n').includes('.env'));assert.equal(JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8')).rewrites[0].destination,'/index.html');});
+console.log(`${n}項目 PASS（純粋ロジック・構成のみ。ブラウザ動作・ビルドの合否ではありません）`);

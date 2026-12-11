@@ -1,0 +1,7 @@
+import {useState,useRef} from 'react';
+import {useAuth} from '../../contexts/AuthContext.jsx';
+import {useApp} from '../../contexts/AppContext.jsx';
+import {api} from '../../lib/api.js';
+import {likes,hasLiked} from '../../lib/model.js';
+export default function Rating({article,onChange}){const {user}=useAuth();const {ratingLocks}=useApp();const [busy,setBusy]=useState(false);const [error,setError]=useState('');const lock=useRef(false);const active=hasLiked(article,user);const allowed=!!user&&user.name!==article.author;async function toggle(){if(!allowed||lock.current||ratingLocks.current.has(article.id))return;lock.current=true;ratingLocks.current.add(article.id);setBusy(true);setError('');try{const fresh=await api.get(article.id);if(fresh.author===user.name)throw new Error('自分の記事には評価できません。');const before=Array.isArray(fresh.likedBy)?fresh.likedBy.filter(x=>typeof x==='string'):[];const likedBy=active?before.filter(x=>x!==user.name):[...new Set([...before,user.name])];onChange(await api.update(article.id,{likedBy}));}catch(e){setError(e.message);}finally{lock.current=false;ratingLocks.current.delete(article.id);setBusy(false);}}
+return <div className="rating"><button type="button" className={`rating-button ${active?'selected':''}`} disabled={!allowed||busy} aria-pressed={active} title={!user?'ログインすると評価できます':!allowed?'自分の記事は評価できません':'評価を切り替える'} onClick={toggle}>👍🏼 参考になった <strong>{likes(article)}</strong>{busy?' …':''}</button>{error&&<span className="error" role="alert">{error}</span>}</div>;}

@@ -1,0 +1,3 @@
+import {useEffect,useState,useCallback,useRef} from 'react';
+import {api} from '../lib/api.js';
+export function useArticle(id){const [state,setState]=useState({article:null,error:'',status:0,loading:true});const seq=useRef(0);const load=useCallback(async()=>{const n=++seq.current;setState({article:null,error:'',status:0,loading:true});try{const article=await api.get(id);if(n===seq.current)setState({article,error:'',status:0,loading:false});}catch(e){if(n===seq.current)setState({article:null,error:e.message,status:e.status,loading:false});}},[id]);useEffect(()=>{load();return()=>{seq.current++;};},[load]);return {...state,load,setArticle:article=>setState(s=>({...s,article}))};}

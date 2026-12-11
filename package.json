@@ -1,0 +1,32 @@
+{
+  "name": "nasuda-tech-nexus",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "json-server --watch db.json --host 0.0.0.0 --port 3000",
+    "start": "json-server --watch db.json --host 0.0.0.0 --port 10000",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7",
+    "json-server": "0.17.4",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2",
+    "tailwindcss": "3.4.19",
+    "postcss": "8.5.34",
+    "autoprefixer": "10.7.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
