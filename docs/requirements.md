@@ -62,37 +62,37 @@
 
 ## 3. 基本データ項目（5項目）
 
-| 項目 | 型 | 用途 |
-|---|---|---|
-| id | string | 一意の記事ID |
-| title | string | 記事タイトル |
-| content | string | Markdown形式の本文 |
-| author | string | 投稿者の識別名 |
+| 項目      | 型     | 用途                                 |
+| --------- | ------ | ------------------------------------ |
+| id        | string | 一意の記事ID                         |
+| title     | string | 記事タイトル                         |
+| content   | string | Markdown形式の本文                   |
+| author    | string | 投稿者の識別名                       |
 | createdAt | string | 作成日時（ISO 8601形式・更新時保持） |
 
 ## 4. 追加データ項目（4項目）
 
 独自追加機能の実現に必要なデータ項目を定義する。
 
-| 項目 | 型 | 用途 |
-|---|---|---|
-| updatedAt | string / null | 記事の更新日時 |
-| category | string / null | 記事のカテゴリ |
-| initialLikeCount | number | 初期評価数（非負整数） |
-| likedBy | string[] | 評価したユーザーの識別名 |
+| 項目             | 型            | 用途                     |
+| ---------------- | ------------- | ------------------------ |
+| updatedAt        | string / null | 記事の更新日時           |
+| category         | string / null | 記事のカテゴリ           |
+| initialLikeCount | number        | 初期評価数（非負整数）   |
+| likedBy          | string[]      | 評価したユーザーの識別名 |
 
 基本データ項目5項目と追加データ項目4項目を
 合わせて、記事データは9項目で構成する。
 
 ## 5. APIエンドポイント（5本）
 
-| Method | Path | 用途 |
-|---|---|---|
-| GET | /articles | 記事一覧取得 |
-| GET | /articles/:id | 記事詳細取得 |
-| POST | /articles | 記事作成 |
-| PATCH | /articles/:id | 記事更新 |
-| DELETE | /articles/:id | 記事削除 |
+| Method | Path          | 用途         |
+| ------ | ------------- | ------------ |
+| GET    | /articles     | 記事一覧取得 |
+| GET    | /articles/:id | 記事詳細取得 |
+| POST   | /articles     | 記事作成     |
+| PATCH  | /articles/:id | 記事更新     |
+| DELETE | /articles/:id | 記事削除     |
 
 記事の評価追加・取り消しについても、
 既存のPATCHエンドポイントを使用する。
@@ -153,6 +153,10 @@
 - 基本機能へのアクセスを分かりやすくする。
 - 削除などの重要な操作では確認処理を設ける。
 - 不要な機能追加による操作の複雑化を避ける。
+- 記事作成・編集画面のタイトル入力欄では、Enterキーによる意図しない投稿・更新を防止する。
+- 日本語入力の変換確定操作を妨げない。
+- 本文入力欄ではEnterキーによる通常の改行操作を維持する。
+- 投稿・更新ボタンのクリックおよびキーボードによる明示的な保存操作を維持する。
 
 ### 7.2 保守性
 
@@ -289,7 +293,7 @@
 - node_modules/
 - dist/
 - data/backups/
-- data/*.tmp
+- data/\*.tmp
 - その他.gitignoreで指定された対象
 
 初期データ復元用のdata/seed.jsonは公開対象とする。
